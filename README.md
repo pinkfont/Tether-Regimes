@@ -228,6 +228,10 @@ Scripts `01`–`06` and `08` reproduce each research step. `05`, `06` and `08` r
 - Optional: a Rust version of the daily runner
 - Link with [Straits Gauge](https://github.com/pinkfont/straits-gauge): do DBS, OCBC and UOB start moving together when the market turns stressed?
 
+## Licence
+
+Code and write-up: [MIT](LICENSE).
+
 ## Data and disclaimer
 
 Price data from Yahoo Finance via [`yfinance`](https://github.com/ranaroussi/yfinance), for personal and educational use. Raw price files are not included in this repository. This project is for learning only and is not financial advice.

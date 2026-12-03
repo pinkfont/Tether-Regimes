@@ -1,0 +1,48 @@
+!!! HINDSIGHT: fitted on all of 1990-2026 and labels use future data. !!!
+!!! Shows what the model finds, NOT how it would have done live.     !!!
+
+WHAT EACH MOOD LOOKS LIKE (learned by the model, not set by us)
+
+  calm      typical daily move ±0.62%  (= 10% a year), average day +0.041%
+  normal    typical daily move ±1.21%  (= 19% a year), average day +0.000%
+  stressed  typical daily move ±2.86%  (= 45% a year), average day -0.174%
+
+TRANSITION TABLE  P(tomorrow's mood | today's mood)
+
+            calm  normal stressed
+calm      98.54%   1.43%    0.02%
+normal     2.59%  96.13%    1.28%
+stressed   0.00%   6.35%   93.65%
+
+IN PLAIN WORDS
+
+  If calm today: 98.5% chance still calm tomorrow -> a calm spell lasts ~69 trading days on average
+  If normal today: 96.1% chance still normal tomorrow -> a normal spell lasts ~26 trading days on average
+  If stressed today: 93.7% chance still stressed tomorrow -> a stressed spell lasts ~16 trading days on average
+
+Log-likelihood of best fit: -12150.1 (best of 20 random starts)
+
+COMPARISON (both judged the same way; HMM numbers are hindsight-flattered)
+
+BASELINE (fair, no future data)
+  mood         days  avg spell  vol next20  P(down>5%)
+  calm          41%       21 d         10%          9%
+  normal        43%       15 d         13%         11%
+  stressed      16%       19 d         23%         21%
+  stressed on crisis days 64%, on other days 10%, 14.1 mood changes/yr, 28% of spells last 1-2 days
+
+HMM, returns only (HINDSIGHT)
+  mood         days  avg spell  vol next20  P(down>5%)
+  calm          61%       87 d         10%          7%
+  normal        33%       32 d         18%         18%
+  stressed       6%       20 d         35%         24%
+  stressed on crisis days 33%, on other days 3%, 5.1 mood changes/yr, 5% of spells last 1-2 days
+
+HMM, returns + 20-day vol (HINDSIGHT, candidate for Step 5)
+  mood         days  avg spell  vol next20  P(down>5%)
+  calm          35%       41 d         10%          8%
+  normal        38%       28 d         12%         11%
+  stressed      27%       49 d         21%         18%
+  stressed on crisis days 76%, on other days 21%, 6.9 mood changes/yr, 2% of spells last 1-2 days
+
+Latest day (2026-11-26), hindsight probabilities: calm 28%, normal 72%, stressed 1%

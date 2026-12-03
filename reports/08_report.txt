@@ -1,0 +1,103 @@
+STEP 8: SAME METHOD ON THE US MARKET (S&P 500), NOTHING RE-TUNED
+Inputs: daily moves + 20-day vol, 3 moods, monthly walk-forward refits, history from 1988 for both markets, scored from 1993.
+
+US: S&P 500
+  mood         days  avg spell  vol in mood  vol next20  P(down>5%)
+  calm          38%       40 d           9%         10%          3%
+  normal        28%       18 d          14%         12%          9%
+  stressed      34%       53 d          27%         20%         14%
+  stressed on crisis days 87% | other days 27% | 7.9 changes/yr | 9% of spells 1-2 days
+  risk ranking: mood model 0.58 vs plain 20-day vol 0.63
+  crises (share of days stressed / trading days until first 'stressed'):
+    Asian crisis / Oct 1997 drop         90%   2
+    Russia / LTCM                       100%   0
+    Dot-com bust / 9-11                  86%   0
+    2002 bear-market bottom             100%   0
+    Global Financial Crisis             100%   0
+    Flash crash / Euro scare             94%   3
+    Euro debt / US downgrade             95%   3
+    China devaluation                    51%   5
+    Q4 2018 selloff                      73%   17
+    COVID crash                          96%   2
+    2022 rate-hike bear market           87%   12
+    Tariff shock                        100%   0
+    2017 record calm [control]            0%   none (correct)
+  latest (2026-12-02): calm 0%, normal 0%, stressed 100%
+
+SINGAPORE: STI (from Step 5, for side-by-side)
+  mood         days  avg spell  vol in mood  vol next20  P(down>5%)
+  calm          45%       40 d          10%         10%          8%
+  normal        31%       18 d          15%         13%         11%
+  stressed      24%       37 d          30%         22%         20%
+  stressed on crisis days 71% | other days 18% | 8.8 changes/yr | 13% of spells 1-2 days
+  risk ranking: mood model 0.60 vs plain 20-day vol 0.66
+  crises (share of days stressed / trading days until first 'stressed'):
+    Gulf War                               -   no label yet
+    Asian Financial Crisis               87%   33
+    Dot-com bust / 9-11                  42%   17
+    SARS                                 52%   17
+    Global Financial Crisis              97%   4
+    Euro debt / US downgrade             92%   5
+    China devaluation                    35%   13
+    COVID crash                          80%   6
+    US rate-hike selloff [control]        5%   0
+    Tariff shock                         85%   3
+  latest (2026-11-26): calm 0%, normal 100%, stressed 0%
+
+WHAT EACH MOOD MEANS IN EACH MARKET (latest refit, bumpiness % a year)
+  mood           STI   S&P 500
+  calm            9%        9%
+  normal         14%       15%
+  stressed       29%       29%
+
+DO STORMS SPREAD? (US mood = latest US close already known in Singapore)
+  STI stressed 24% of days, US stressed 34%; both at once 19%
+  If the US is stressed, the STI is too 55% of the time (vs 8% when the US is not)
+  If the STI is stressed, the US is too 79% of the time (vs 20% when the STI is not)
+  Strongest link when the US mood is taken -1 Singapore trading days earlier (correlation 0.53; same-day 0.53)
+  STI stress episodes (>= 5 days): 41. The US was already stressed when 56% of them began (on a random day it is stressed 34% of the time); median 28 trading days earlier.
+  US stressed at some point in the 60 days before: 71% of STI episodes (random-day rate 54%)
+  The other way round - US stress episodes: 49. The STI was already stressed when 29% of them began (random-day rate 24%)
+
+  STI episodes:
+    1994-01-06    42 d   STI first
+    1994-03-21    35 d   STI first
+    1994-12-15    21 d   STI first
+    1995-01-23    39 d   STI first
+    1996-03-11    22 d   US already stressed, turned 4 d earlier
+    1997-08-15    36 d   US already stressed, turned 38 d earlier
+    1997-10-16   353 d   STI first
+    1999-04-16    39 d   US already stressed, turned 91 d earlier
+    1999-07-23    36 d   US already stressed, turned 0 d earlier
+    1999-10-05    30 d   US already stressed, turned 38 d earlier
+    1999-12-17    50 d   STI first
+    2000-03-17    73 d   US already stressed, turned 50 d earlier
+    2000-10-09    43 d   STI first
+    2001-01-04    21 d   US already stressed, turned 56 d earlier
+    2001-03-27    36 d   US already stressed, turned 22 d earlier
+    2001-09-12    41 d   US already stressed, turned 8 d earlier
+    2001-11-15    34 d   US already stressed, turned 53 d earlier
+    2002-01-25    44 d   STI first
+    2002-07-05    34 d   US already stressed, turned 55 d earlier
+    2002-09-27    34 d   US already stressed, turned 114 d earlier
+    2003-03-26    32 d   US already stressed, turned 236 d earlier
+    2003-11-17    11 d   STI first
+    2004-05-19    15 d   STI first
+    2006-05-22    38 d   STI first
+    2007-02-28    30 d   STI first
+    2007-05-02    12 d   STI first
+    2007-08-01   194 d   STI first
+    2008-07-23    20 d   US already stressed, turned 28 d earlier
+    2008-09-05   207 d   US already stressed, turned 60 d earlier
+    2009-08-19    16 d   STI first
+    2010-05-26    20 d   US already stressed, turned 13 d earlier
+    2011-08-08    91 d   US already stressed, turned 1 d earlier
+    2015-08-24    23 d   STI first
+    2016-01-20    40 d   US already stressed, turned 7 d earlier
+    2020-03-09    47 d   US already stressed, turned 9 d earlier
+    2020-05-22    35 d   US already stressed, turned 60 d earlier
+    2020-11-10    20 d   US already stressed, turned 8 d earlier
+    2022-03-16     7 d   US already stressed, turned 28 d earlier
+    2024-08-05    20 d   STI first
+    2025-04-07    24 d   US already stressed, turned 14 d earlier
+    2026-03-13    17 d   STI first

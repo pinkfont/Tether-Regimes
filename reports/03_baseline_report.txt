@@ -1,0 +1,33 @@
+BASELINE RULE: stressed if 20-day vol > 80th percentile of all past days,
+calm if < 33rd percentile, normal otherwise. Cut-offs use only earlier days.
+Labelled from 1990-02-09 (first ~2 years = warm-up).
+
+PER MOOD (next20 = the 20 trading days AFTER the label, i.e. unknown on the day;
+P(down>5%) = chance the close 20 trading days later is more than 5% lower)
+
+mood         days  avg spell  vol now  vol next20  ret next20  P(down>5%)
+calm          41%       21 d       9%         10%       +0.6%          9%
+normal        43%       15 d      16%         13%       +0.5%         11%
+stressed      16%       19 d      34%         23%       +0.8%         21%
+
+CRISIS CHECK (days_to_detect = trading days from window start to first 'stressed')
+
+                                                crisis stressed_share days_to_detect
+                                              Gulf War            80%              3
+                                Asian Financial Crisis            80%             33
+                                   Dot-com bust / 9-11            36%             20
+                                                  SARS            19%             20
+                               Global Financial Crisis            97%              5
+                              Euro debt / US downgrade            86%              8
+                                     China devaluation            25%             16
+                                           COVID crash            76%             12
+US rate-hike selloff [CONTROL: should NOT be stressed]             0% none (correct)
+                                          Tariff shock            85%              3
+
+HEADLINE NUMBERS (the HMM must beat these)
+  stressed on crisis days:        64%   (control window excluded)
+  stressed on non-crisis days:    10%
+  mood changes per year:          14.1
+  spells lasting 1-2 days:        28%
+
+TODAY (2026-11-26): NORMAL  (vol 15.2%; calm below 10.4%, stressed above 20.1%)

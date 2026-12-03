@@ -1,0 +1,68 @@
+WALK-FORWARD SCORECARD - every label uses only data available on that day
+Scored 1993-01-04 to 2026-11-26. HMMs refitted monthly on all data up to the previous month end.
+Risk-ranking score: 1 = perfectly ranks which months will be bumpiest, 0 = no better than random.
+
+REFERENCE: just today's 20-day volatility as the risk score: 0.66
+
+BASELINE RULE
+  mood         days  avg spell  vol next20  ret next20  P(down>5%)
+  calm          42%       21 d         10%       +0.6%          8%
+  normal        43%       15 d         13%       +0.4%         12%
+  stressed      15%       19 d         24%       +0.9%         21%
+  stressed on crisis days 63% | other days 9% | 13.8 mood changes/yr | 28% of spells 1-2 days
+  risk-ranking score (Spearman vs next-20-day vol): 0.58
+  crises (share of days stressed / trading days until first 'stressed'):
+    Gulf War                               -   no label yet
+    Asian Financial Crisis               80%   33
+    Dot-com bust / 9-11                  36%   20
+    SARS                                 19%   20
+    Global Financial Crisis              97%   5
+    Euro debt / US downgrade             86%   8
+    China devaluation                    25%   16
+    COVID crash                          76%   12
+    US rate-hike selloff [control]        0%   none (correct)
+    Tariff shock                         85%   3
+
+HMM: DAILY MOVES ONLY
+  mood         days  avg spell  vol next20  ret next20  P(down>5%)
+  calm          64%       19 d         11%       +0.4%         10%
+  normal        31%        7 d         17%       +0.9%         14%
+  stressed       5%        4 d         30%       +2.4%         20%
+  stressed on crisis days 25% | other days 3% | 22.3 mood changes/yr | 45% of spells 1-2 days
+  risk-ranking score (Spearman vs next-20-day vol): 0.59
+  crises (share of days stressed / trading days until first 'stressed'):
+    Gulf War                               -   no label yet
+    Asian Financial Crisis               31%   29
+    Dot-com bust / 9-11                   6%   26
+    SARS                                  0%   missed
+    Global Financial Crisis              59%   5
+    Euro debt / US downgrade              6%   5
+    China devaluation                     2%   13
+    COVID crash                          54%   12
+    US rate-hike selloff [control]        0%   none (correct)
+    Tariff shock                         45%   3
+
+  refits: 408; stressed-mood volatility ranged 34%-66%, calm 6%-12%
+  latest (2026-11-26): calm 27%, normal 72%, stressed 1%
+
+HMM: DAILY MOVES + 20-DAY VOL
+  mood         days  avg spell  vol next20  ret next20  P(down>5%)
+  calm          45%       40 d         10%       +0.6%          8%
+  normal        31%       18 d         13%       +0.4%         11%
+  stressed      24%       37 d         22%       +0.8%         20%
+  stressed on crisis days 71% | other days 18% | 8.8 mood changes/yr | 13% of spells 1-2 days
+  risk-ranking score (Spearman vs next-20-day vol): 0.60
+  crises (share of days stressed / trading days until first 'stressed'):
+    Gulf War                               -   no label yet
+    Asian Financial Crisis               87%   33
+    Dot-com bust / 9-11                  42%   17
+    SARS                                 52%   17
+    Global Financial Crisis              97%   4
+    Euro debt / US downgrade             92%   5
+    China devaluation                    35%   13
+    COVID crash                          80%   6
+    US rate-hike selloff [control]        5%   0
+    Tariff shock                         85%   3
+
+  refits: 408; stressed-mood volatility ranged 24%-35%, calm 9%-11%
+  latest (2026-11-26): calm 0%, normal 100%, stressed 0%

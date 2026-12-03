@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Cached price data (re-download with tether.data.download_prices)
+data/
+
+# Secrets for the Telegram alert (added later)
+.env

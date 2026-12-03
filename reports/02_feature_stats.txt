@@ -1,0 +1,29 @@
+CRISIS vs NORMAL (crisis = inside the answer-key windows; the 2022 control window counts as normal)
+
+                                crisis    normal
+Median 20-day volatility         24.6%     11.8%
+Average size of daily move       1.43%     0.68%
+Median 1-year drawdown          -25.9%     -5.2%
+
+PER CRISIS
+
+                  crisis median vol worst drawdown
+                Gulf War      26.1%         -32.8%
+  Asian Financial Crisis      25.0%         -58.8%
+     Dot-com bust / 9-11      17.1%         -39.8%
+                    SARS      21.2%         -32.9%
+ Global Financial Crisis      37.0%         -58.1%
+Euro debt / US downgrade      25.9%         -23.7%
+       China devaluation      15.7%         -28.5%
+             COVID crash      33.2%         -34.4%
+    US rate-hike selloff      10.6%         -13.8%
+            Tariff shock      39.1%         -14.8%
+
+STICKINESS (does today tell us about later?)
+
+Chance next month's vol is in the top 10%: 10% normally, 44% if this month's already is
+Correlation of this month's vol with next month's: 0.56
+Correlation of today's return with tomorrow's: 0.08
+
+LATEST (2026-11-26)
+Daily move +0.64%, 20-day vol 15.2% (higher than 66% of all days), drawdown -14.5% (deeper than 77% of all days)

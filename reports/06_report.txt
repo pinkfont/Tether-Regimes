@@ -1,0 +1,48 @@
+HOW MANY MOODS?  (chosen inputs: daily moves + 20-day volatility)
+
+1) BIC, fitted on 1990-2026 (lower = better; differences of 10+ are decisive)
+
+   chosen inputs: daily moves + 20-day vol
+    moods  parameters  log-likelihood         BIC   vs best
+        2          13       -14,153.6    28,425.8 +16,175.9
+        3          23       -11,001.2    22,212.2  +9,962.4
+        4          35        -8,755.5    17,830.4  +5,580.5
+        5          49        -7,153.7    14,754.6  +2,504.7
+        6          65        -5,828.3    12,249.9      +0.0
+
+   for contrast: daily moves only
+    moods  parameters  log-likelihood         BIC   vs best
+        2           7       -12,398.8    24,861.5    +497.8
+        3          14       -12,150.1    24,428.0     +64.3
+        4          23       -12,076.9    24,363.7      +0.0
+        5          34       -12,049.9    24,410.1     +46.4
+        6          47       -12,015.7    24,460.3     +96.6
+
+2) WALK-FORWARD SCORECARD (fair: every label uses only past data), scored 1993-2026
+
+2 MOODS
+  mood         days  avg spell  vol next20  P(down>5%)    mood vol range over refits
+  calm          70%       81 d         11%          9%                     11% - 13%
+  stressed      30%       36 d         21%         18%                     24% - 32%
+  stressed on crisis days 79% | other days 24% | 4.2 changes/yr | 21% of spells 1-2 days | risk ranking 0.59
+  latest (2026-11-26): calm 91%, stressed 9%
+
+3 MOODS
+  mood         days  avg spell  vol next20  P(down>5%)    mood vol range over refits
+  calm          45%       40 d         10%          8%                      9% - 11%
+  normal        31%       18 d         13%         11%                     13% - 18%
+  stressed      24%       37 d         22%         20%                     24% - 35%
+  stressed on crisis days 71% | other days 18% | 8.8 changes/yr | 13% of spells 1-2 days | risk ranking 0.60
+  latest (2026-11-26): calm 0%, normal 100%, stressed 0%
+
+4 MOODS
+  mood         days  avg spell  vol next20  P(down>5%)    mood vol range over refits
+  calm          35%       31 d         10%          7%                      8% - 11%
+  normal        27%       14 d         12%          9%                     12% - 15%
+  elevated      22%       16 d         16%         16%                     14% - 22%
+  stressed      17%       30 d         23%         19%                     27% - 39%
+  stressed on crisis days 58% | other days 12% | 12.2 changes/yr | 11% of spells 1-2 days | risk ranking 0.63
+  elevated OR stressed: crisis days 85%, other days 32%
+  latest (2026-11-26): calm 0%, normal 0%, elevated 100%, stressed 0%
+
+REFERENCE: plain 20-day volatility as risk score: 0.66

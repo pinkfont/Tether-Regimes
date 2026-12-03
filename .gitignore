@@ -13,3 +13,6 @@ data/
 
 # Evening-job log and "already sent" memory (local to each computer)
 logs/
+
+# Built web page (published to the gh-pages branch, not main)
+site/

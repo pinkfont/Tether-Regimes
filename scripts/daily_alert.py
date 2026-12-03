@@ -5,6 +5,10 @@ Run from the project root:
   python scripts/daily_alert.py --test       # send the latest summary now, marked [TEST]
   python scripts/daily_alert.py --dry-run    # print what would be sent, send nothing
   python scripts/daily_alert.py --no-download   # use the saved prices (for testing)
+  python scripts/daily_alert.py --no-publish    # don't update the web page
+
+After each new trading day it also rebuilds the web page and uploads it to
+GitHub Pages; a publishing problem is logged but never stops the Telegram message.
 
 Everything it does is written to logs/daily_alert.log.
 """
@@ -23,6 +27,18 @@ from tether import daily, live  # noqa: E402
 from tether.data import download_prices, load_prices  # noqa: E402
 from tether.features import build_features  # noqa: E402
 from tether.notify import TelegramError, get_token, read_env, send_message  # noqa: E402
+from tether.publish import SITE_DIR, PublishError, publish  # noqa: E402
+from tether.site import build_site  # noqa: E402
+
+
+def update_site(features, hist, day) -> None:
+    """Rebuild and upload the web page. Problems are logged, never fatal."""
+    try:
+        build_site(features, hist, SITE_DIR)
+        publish(SITE_DIR, f"Site for {day.date()}")
+        daily.log("Web page updated.")
+    except (PublishError, OSError, ValueError) as e:
+        daily.log(f"Web page not updated: {e}")
 
 
 def main() -> int:
@@ -86,6 +102,8 @@ def main() -> int:
             state["last_reported"] = str(report.date.date())
             daily.save_state(state)
             daily.log("Summary sent.")
+            if "--no-publish" not in args:
+                update_site(features, hist, report.date)
     elif decision.action == "no_new_close":
         if send(daily.no_new_close_text(report.date, report.mood, now)) and not dry:
             state["last_notice"] = str(now.date())

@@ -4,6 +4,8 @@
 
 > Educational project. It describes the market's mood; it does not predict prices and is not investment advice.
 
+**Today's mood, updated every weekday evening: [pinkfont.github.io/Tether-Regimes](https://pinkfont.github.io/Tether-Regimes/)**, and sent to Telegram.
+
 ![The STI's mood on the day, 1993-2026](reports/07_regimes.png)
 
 *Every coloured day above is the mood the tool would have shown **on that day**, using only data available at the time.*
@@ -207,8 +209,12 @@ src/tether/
   live.py         daily update, saved state, plain-English summary
   daily.py        the evening job's rules (send once, notices, logging)
   notify.py       Telegram messages and the .env settings file
+  site.py         the web page (HTML/CSS/JS, built from the mood history)
+  publish.py      uploads the page to the gh-pages branch
+  charts.py       shared matplotlib chart drawing
 scripts/          00_download ... 08_us_compare: each step, with its report
                   daily_alert.py, telegram_setup.py, schedule_windows.ps1: the bot
+                  build_site.py: preview or manually publish the web page
 reports/          charts and text reports from each step
 results/          walk-forward results and the live state (history.csv, model_state.json)
 tests/            no-lookahead and other checks
@@ -239,9 +245,12 @@ Setup (Windows):
 
 `scripts/daily_alert.py` is plain Python, so on a Linux server the same job runs from one `cron` line. Everything it does is logged to `logs/daily_alert.log`.
 
+## Web page
+
+After each new trading day, the evening job also rebuilds a one-page site and uploads it to the `gh-pages` branch, which GitHub Pages serves at [pinkfont.github.io/Tether-Regimes](https://pinkfont.github.io/Tether-Regimes/). It shows today's mood, a 12-month mood ribbon, what usually comes next, an interactive 12-month chart (hover or use the arrow keys), the 34-year history and the mood tables. The `gh-pages` branch is replaced each time with a single commit, so `main` stays clean. `python scripts/build_site.py` builds a local preview in `site/`.
+
 ## Roadmap
 
-- A small web app showing today's mood and the charts
 - Optional: a Rust version of the daily runner
 - Link with [Straits Gauge](https://github.com/pinkfont/straits-gauge): do DBS, OCBC and UOB start moving together when the market turns stressed?
 

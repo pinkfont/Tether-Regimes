@@ -25,10 +25,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from hmmlearn.hmm import GaussianHMM
 
 from tether import evaluate as ev
 from tether.features import TRADING_DAYS_PER_YEAR
+from tether.hmm import GaussianHMM
 from tether.model import (DEFAULT_STATES, DEFAULT_VARIANT, MOOD_NAMES, FittedHMM,
                           fit_hmm, most_likely, observations)
 from tether.walkforward import _warm_start, forward_filter

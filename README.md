@@ -65,7 +65,7 @@ The mood is **hidden**; we only see its behaviour. The model learns three things
 
 - **What each mood looks like:** a bell curve of daily behaviour per mood. A −3% day is about 5 typical swings out for a calm market (nearly impossible) but about 1 for a stressed market (ordinary), so it shifts belief towards stressed.
 - **How sticky each mood is:** a transition table P(tomorrow's mood | today's mood). The model found that the market almost never jumps straight from calm to stressed or back. It changes one step at a time, through normal.
-- **The fit:** Baum–Welch (Expectation–Maximisation): start from a guess, label the days, re-draw the bell curves and table, repeat until nothing improves. It is run from several random starting guesses (plus last month's answer in the monthly refits) and keeps the best. On the full 1990–2026 data, all 20 random starts land on the same answer.
+- **The fit:** Baum–Welch (Expectation–Maximisation), written from scratch in numpy (`src/tether/hmm.py`) and tested to give the same results as the hmmlearn library to within rounding. Start from a guess, label the days, re-draw the bell curves and table, repeat until nothing improves. It is run from several random starting guesses (plus last month's answer in the monthly refits) and keeps the best. On the full 1990–2026 data, all 20 random starts land on the same answer.
 
 ![The three moods the model learned](reports/04_hmm_moods.png)
 
@@ -199,12 +199,16 @@ src/tether/
   data.py         download, cache and quality-check prices
   features.py     daily move, 20-day volatility, drawdown
   baseline.py     the simple two-cut-off rule
-  model.py        the HMM, mood sorting, BIC
+  hmm.py          the Gaussian HMM itself: forward-backward + Baum-Welch, from scratch
+  model.py        fitting from several starts, mood sorting, BIC
   walkforward.py  forward filter + monthly walk-forward refits
   evaluate.py     the shared scorecard (crises, flicker, risk ranking)
   crises.py       answer keys for the STI and S&P 500 (with controls)
   live.py         daily update, saved state, plain-English summary
+  daily.py        the evening job's rules (send once, notices, logging)
+  notify.py       Telegram messages and the .env settings file
 scripts/          00_download ... 08_us_compare: each step, with its report
+                  daily_alert.py, telegram_setup.py, schedule_windows.ps1: the bot
 reports/          charts and text reports from each step
 results/          walk-forward results and the live state (history.csv, model_state.json)
 tests/            no-lookahead and other checks
@@ -216,14 +220,27 @@ tests/            no-lookahead and other checks
 python -m pip install -r requirements-dev.txt
 python scripts/00_download.py      # fetch STI and S&P 500 prices into data/
 python scripts/07_results.py       # update today's mood, summary and charts
+python scripts/daily_alert.py --dry-run   # what tonight's Telegram message would say
 python -m pytest                   # run the tests
 ```
 
-Scripts `01`–`06` and `08` reproduce each research step. `05`, `06` and `08` run the full walk-forward and take about 10 minutes each.
+Scripts `01`–`06` and `08` reproduce each research step. `05`, `06` and `08` run the full 34-year walk-forward (hundreds of monthly refits) and take around an hour each.
+
+## Telegram bot (daily message)
+
+Every weekday after SGX closes, the evening job downloads the latest prices, updates the mood and sends the summary to Telegram. Mood changes are highlighted. Each trading day is sent once, and a missed evening is caught up the next time the computer is on. If Yahoo fails or there is no new close (SGX holiday), it sends a short notice instead of a stale or wrong mood.
+
+Setup (Windows):
+1. Create a bot with [@BotFather](https://t.me/BotFather), open it, press Start and send it any message.
+2. Copy `.env.example` to `.env` and paste your token after `TELEGRAM_BOT_TOKEN=`. `.env` is ignored by Git.
+3. `python scripts/telegram_setup.py` finds your chat ID, saves it to `.env` and sends a test message.
+4. `python scripts/daily_alert.py --test` sends the latest summary now.
+5. `powershell -ExecutionPolicy Bypass -File .\scripts\schedule_windows.ps1` runs it at 6:30pm Mon-Fri via Task Scheduler (missed runs happen when the computer is next on).
+
+`scripts/daily_alert.py` is plain Python, so on a Linux server the same job runs from one `cron` line. Everything it does is logged to `logs/daily_alert.log`.
 
 ## Roadmap
 
-- Daily Telegram message after SGX close, run by Windows Task Scheduler (portable to a Linux server with `cron`)
 - A small web app showing today's mood and the charts
 - Optional: a Rust version of the daily runner
 - Link with [Straits Gauge](https://github.com/pinkfont/straits-gauge): do DBS, OCBC and UOB start moving together when the market turns stressed?

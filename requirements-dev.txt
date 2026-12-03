@@ -1,3 +1,4 @@
 # For running the tests:  python -m pytest
 -r requirements.txt
 pytest>=8
+# Optional: `pip install hmmlearn` (where it installs) to run the comparison in tests/test_hmm.py

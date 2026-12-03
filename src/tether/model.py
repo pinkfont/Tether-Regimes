@@ -8,26 +8,22 @@ Three ingredients the model learns from the data by itself:
                    P(tomorrow's mood | today's mood).
   3. Start probs - which mood the first day was likely in (minor detail).
 
-hmmlearn numbers its states 0, 1, 2 in a random order each fit, so after
+The fitting maths lives in hmm.py (written from scratch, checked against
+hmmlearn). It numbers its states 0, 1, 2 in a random order each fit, so after
 fitting we always sort them by volatility: calmest first, wildest last. That
 way 'stressed' means the same thing after every fit (no 'label switching').
 """
 
 from __future__ import annotations
 
-import logging
 import warnings
 from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
-from hmmlearn.hmm import GaussianHMM
 
 from tether.features import TRADING_DAYS_PER_YEAR
-
-# hmmlearn logs a harmless "not converging" note when an update improves the
-# fit by less than rounding error; keep the output readable.
-logging.getLogger("hmmlearn").setLevel(logging.ERROR)
+from tether.hmm import GaussianHMM
 
 MOOD_NAMES = {
     2: ["calm", "stressed"],
@@ -67,7 +63,7 @@ def observations(features: pd.DataFrame, variant: str = DEFAULT_VARIANT) -> np.n
 @dataclass
 class FittedHMM:
     model: GaussianHMM
-    order: np.ndarray          # order[k] = hmmlearn state index of the k-th calmest mood
+    order: np.ndarray          # order[k] = fitted state number of the k-th calmest mood
     moods: list[str]
     log_likelihood: float
 

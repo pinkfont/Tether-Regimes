@@ -21,22 +21,9 @@ import warnings
 
 import numpy as np
 import pandas as pd
-from hmmlearn.hmm import GaussianHMM
 
+from tether.hmm import GaussianHMM, log_gaussian
 from tether.model import MOOD_NAMES, FittedHMM, fit_hmm
-
-
-def log_gaussian(X: np.ndarray, means: np.ndarray, covars: np.ndarray) -> np.ndarray:
-    """log f(x_t | mood k) for every day t and mood k (multivariate normal)."""
-    n, d = X.shape
-    out = np.empty((n, len(means)))
-    for k, (mu, cov) in enumerate(zip(means, covars)):
-        diff = X - mu
-        inv = np.linalg.inv(cov)
-        _, logdet = np.linalg.slogdet(cov)
-        out[:, k] = -0.5 * (np.einsum("ij,jk,ik->i", diff, inv, diff)
-                            + logdet + d * np.log(2 * np.pi))
-    return out
 
 
 def forward_filter(X: np.ndarray, hmm: FittedHMM) -> np.ndarray:

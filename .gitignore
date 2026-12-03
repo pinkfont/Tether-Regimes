@@ -8,5 +8,8 @@ venv/
 # Cached price data (re-download with tether.data.download_prices)
 data/
 
-# Secrets for the Telegram alert (added later)
+# Secrets: Telegram bot token and chat ID (see .env.example)
 .env
+
+# Evening-job log and "already sent" memory (local to each computer)
+logs/

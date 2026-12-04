@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tether Regimes: the STI is normal</title>
+<meta name="description" content="The Singapore market's mood (calm, normal or stressed), updated each evening after SGX closes. Educational project.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f6f8fa; --ink: #13233a; --muted: #5a6a7e; --rule: #d5dde6;
+    --calm: #ffffff; --normal: #cce3fd; --stressed: #519ced; --deep: #0e3d7e;
+    --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); color: var(--ink); }
+  body { margin: 0; font: 17px/1.55 var(--body); }
+  main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  a { color: var(--deep); text-underline-offset: 0.15em; }
+  a:focus-visible, [tabindex]:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--stressed); outline-offset: 3px; border-radius: 2px; }
+
+  .masthead { display: flex; justify-content: space-between; align-items: baseline;
+    gap: 1rem; flex-wrap: wrap; color: var(--muted); font-size: 0.95rem; }
+  .wordmark { font: 700 1.05rem/1 var(--display); color: var(--ink); letter-spacing: -0.01em; }
+
+  .hero { margin-top: 3.5rem; }
+  .hero-lede { margin: 0; color: var(--muted); font-size: 1.05rem; }
+  .mood-word { display: flex; align-items: center; gap: 0.18em; margin: 0.1rem 0 0;
+    font: 800 clamp(4.5rem, 17vw, 8.5rem)/0.95 var(--display); letter-spacing: -0.045em; }
+  .mood-word .swatch { width: 0.42em; height: 0.42em; border-radius: 50%;
+    background: #cce3fd; border: 2px solid var(--ink); flex: none; margin-top: 0.08em; }
+  .mood-sub { margin: 0.6rem 0 0; font-size: 1.15rem; max-width: 36rem; }
+  .change { display: inline-block; margin-top: 1rem; padding: 0.25rem 0.6rem;
+    background: var(--ink); color: var(--paper); font-weight: 700; border-radius: 3px; }
+
+  .ribbon-wrap { margin-top: 2.2rem; }
+  .ribbon { display: flex; height: 2.4rem; border: 1px solid var(--ink); border-radius: 2px;
+    overflow: hidden; }
+  .ribbon span { flex: 1 1 0; }
+  .ribbon-axis { display: flex; justify-content: space-between; margin-top: 0.35rem;
+    color: var(--muted); font-size: 0.85rem; }
+  .key { display: flex; gap: 1.2rem; flex-wrap: wrap; margin-top: 0.6rem; font-size: 0.9rem;
+    color: var(--muted); }
+  .key i { display: inline-block; width: 0.85rem; height: 0.85rem; margin-right: 0.35rem;
+    vertical-align: -0.1rem; border: 1px solid var(--ink); border-radius: 2px; }
+
+  .facts { margin: 2.2rem 0 0; padding: 0; list-style: none; }
+  .facts li { padding: 0.55rem 0; border-top: 1px solid var(--rule); }
+  .facts li:last-child { border-bottom: 1px solid var(--rule); }
+  .facts b { font-weight: 700; }
+
+  h2 { font: 700 1.6rem/1.15 var(--display); letter-spacing: -0.02em; margin: 3.5rem 0 0.75rem; }
+  p { margin: 0.6rem 0; }
+  .muted { color: var(--muted); }
+
+  .odds-bar { display: flex; height: 1.1rem; margin-top: 1rem; border: 1px solid var(--ink);
+    border-radius: 2px; overflow: hidden; }
+  .odds-list { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; margin: 0.5rem 0 0;
+    padding: 0; list-style: none; font-size: 0.95rem; }
+
+  .chart { position: relative; margin-top: 1rem; }
+  .chart svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .chart svg:focus { outline: none; }
+  .chart svg:focus-visible { outline: 3px solid var(--stressed); outline-offset: 4px; }
+  .tip { position: absolute; top: 0; pointer-events: none; background: var(--ink);
+    color: var(--paper); padding: 0.4rem 0.6rem; border-radius: 3px; font-size: 0.85rem;
+    line-height: 1.35; white-space: nowrap; opacity: 0; }
+  .tip.on { opacity: 1; }
+  .hint { font-size: 0.85rem; color: var(--muted); margin-top: 0.4rem; }
+
+  figure { margin: 1rem 0 0; }
+  figure img { width: 100%; height: auto; border: 1px solid var(--rule); background: #fff; }
+  figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 0.4rem; }
+
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin-top: 0.8rem; font-size: 0.95rem; }
+  th, td { text-align: right; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--rule); }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font-weight: 700; border-bottom: 2px solid var(--ink); vertical-align: bottom; }
+  td i { display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.4rem;
+    border: 1px solid var(--ink); border-radius: 2px; vertical-align: -0.05rem; }
+
+  ul.plain { padding-left: 1.1rem; }
+  ul.plain li { margin: 0.35rem 0; }
+  footer { margin-top: 4rem; padding-top: 1.2rem; border-top: 2px solid var(--ink);
+    font-size: 0.9rem; color: var(--muted); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ribbon span { animation: grow 0.9s ease-out both; transform-origin: left; }
+    @keyframes grow { from { opacity: 0; } to { opacity: 1; } }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <span class="wordmark">Tether Regimes</span>
+    <span>Straits Times Index, as of Fri 04 Dec 2026</span>
+  </header>
+
+  <section class="hero" aria-labelledby="mood-now">
+    <p class="hero-lede">The Singapore market's mood is</p>
+    <h1 class="mood-word" id="mood-now"><span>Normal</span><span class="swatch" aria-hidden="true"></span></h1>
+    <p class="mood-sub" id="mood-sub"></p>
+    <div id="change"></div>
+
+    <div class="ribbon-wrap">
+      <div class="ribbon" id="ribbon" role="img"></div>
+      <div class="ribbon-axis" id="ribbon-axis"></div>
+      <div class="key" aria-hidden="true">
+        <span><i style="background:var(--calm)"></i>Calm</span>
+        <span><i style="background:var(--normal)"></i>Normal</span>
+        <span><i style="background:var(--stressed)"></i>Stressed</span>
+      </div>
+    </div>
+
+    <ul class="facts" id="facts"></ul>
+  </section>
+
+  <section aria-labelledby="tomorrow">
+    <h2 id="tomorrow">What usually comes next</h2>
+    <p id="next-text"></p>
+    <div class="odds-bar" id="odds-bar" aria-hidden="true"></div>
+    <ul class="odds-list" id="odds-list"></ul>
+    <p class="muted">These describe how bumpy things tend to get, not which way prices go. In every mood, the next month's average return is about the same.</p>
+  </section>
+
+  <section aria-labelledby="year">
+    <h2 id="year">The last 12 months</h2>
+    <p>The STI's daily close, shaded by the mood the model gave each day at the time. The lower line is bumpiness: how much prices swung over the previous 20 trading days, as a yearly figure.</p>
+    <div class="chart" id="chart">
+      <svg id="chart-svg" viewBox="0 0 720 380" tabindex="0" role="img"></svg>
+      <div class="tip" id="tip" role="status" aria-live="polite"></div>
+    </div>
+    <p class="hint">Hover or drag across the chart to read any day. With a keyboard, focus the chart and use the arrow keys.</p>
+  </section>
+
+  <section aria-labelledby="history">
+    <h2 id="history">Every day since 1993</h2>
+    <p>Each day is coloured with the mood the model would have shown on that day, using only data available then. It is refitted every month and never looks ahead.</p>
+    <figure>
+      <img src="regimes.png" alt="Straits Times Index from 1993 to today with each day shaded calm, normal or stressed, and 20-day volatility below." loading="lazy" width="1800" height="975">
+      <figcaption>Stressed periods line up with the Asian Financial Crisis, the dot-com bust, SARS, the 2008 crisis, the 2011 euro scare, COVID and the 2025 tariff shock.</figcaption>
+    </figure>
+    <div class="scroll">
+      <table id="mood-table">
+        <thead><tr><th scope="col">Mood</th><th scope="col">Share of days</th><th scope="col">Usually lasts (trading days)</th><th scope="col">Bumpiness while in it</th><th scope="col">Bumpiness of the next 20 days</th><th scope="col">Next 20 days end &gt;5% lower</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="scroll">
+      <table id="trans-table">
+        <caption class="muted" style="caption-side:bottom;text-align:left;padding-top:0.5rem">How often each mood was followed by each mood the next trading day.</caption>
+        <thead></thead><tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="how">
+    <h2 id="how">How to read this</h2>
+    <p>The model watches two things every day: how much the STI moved, and how bumpy the past 20 days were. It has learned three moods from 39 years of data, each with its own typical size of move, and how sticky each mood is. Each evening it updates its belief about today's mood from yesterday's belief and today's behaviour.</p>
+    <ul class="plain">
+      <li>It describes the market. It does not predict prices or tell you to buy or sell.</li>
+      <li>It reacts after the fact: a crash needs a few big days before the mood turns stressed.</li>
+      <li>Big rallies count as stressed too, because they are just as bumpy.</li>
+      <li>"Very clear" means the data fits one mood far better than the others. The model's confidence runs close to all-or-nothing, so treat it as a description, not as odds.</li>
+      <li>For ranking how risky the next month will be, the plain bumpiness number above does slightly better than the mood itself.</li>
+    </ul>
+    <p>The method, the honest backtest and its limitations are in the <a href="https://github.com/pinkfont/Tether-Regimes">project write-up on GitHub</a>.</p>
+  </section>
+
+  <footer>
+    <p>Updated after SGX closed on Fri 04 Dec 2026. It refreshes each weekday evening; if this date is old, the computer that runs it was off.</p>
+    <p>Educational project. Not investment advice. Prices from Yahoo Finance.</p>
+  </footer>
+</main>
+
+<script id="data" type="application/json">{"date":"Fri 04 Dec 2026","date_iso":"2026-12-04","mood":"normal","clarity":"very clear","prob":"100%","days_in_mood":19,"usual_days":"18","changed":false,"previous":"normal","close":"5,008.41","move":"-0.13%","drawdown":"13.7%","vol":"15.5%","vol_rank":"68%","next_vol":"13%","next_drop":"11%","odds":[{"mood":"calm","p":0.03554059109614665,"label":"3.6%"},{"mood":"normal","p":0.945379723157501,"label":"94.5%"},{"mood":"stressed","p":0.019079685746352413,"label":"1.9%"}],"series":[{"d":"2025-12-04","c":4535.14,"v":8.1,"m":"calm"},{"d":"2025-12-05","c":4531.36,"v":8.1,"m":"calm"},{"d":"2025-12-08","c":4507.08,"v":8.4,"m":"calm"},{"d":"2025-12-09","c":4513.24,"v":7.1,"m":"calm"},{"d":"2025-12-10","c":4511.9,"v":6.8,"m":"calm"},{"d":"2025-12-11","c":4520.83,"v":6.8,"m":"calm"},{"d":"2025-12-12","c":4586.45,"v":8.3,"m":"calm"},{"d":"2025-12-15","c":4589.17,"v":8.3,"m":"calm"},{"d":"2025-12-16","c":4579.73,"v":7.6,"m":"calm"},{"d":"2025-12-17","c":4575.48,"v":7.6,"m":"calm"},{"d":"2025-12-18","c":4570.61,"v":7.6,"m":"calm"},{"d":"2025-12-19","c":4569.78,"v":6.6,"m":"calm"},{"d":"2025-12-22","c":4610.29,"v":7.0,"m":"calm"},{"d":"2025-12-23","c":4638.97,"v":7.0,"m":"calm"},{"d":"2025-12-24","c":4636.34,"v":7.1,"m":"calm"},{"d":"2025-12-26","c":4636.15,"v":7.1,"m":"calm"},{"d":"2025-12-29","c":4633.64,"v":7.1,"m":"calm"},{"d":"2025-12-30","c":4655.38,"v":7.2,"m":"calm"},{"d":"2025-12-31","c":4646.21,"v":7.2,"m":"calm"},{"d":"2026-01-02","c":4656.12,"v":7.2,"m":"calm"},{"d":"2026-01-05","c":4680.5,"v":7.0,"m":"calm"},{"d":"2026-01-06","c":4739.97,"v":8.0,"m":"calm"},{"d":"2026-01-07","c":4747.62,"v":7.5,"m":"calm"},{"d":"2026-01-08","c":4739.07,"v":7.6,"m":"calm"},{"d":"2026-01-09","c":4744.66,"v":7.6,"m":"calm"},{"d":"2026-01-12","c":4766.78,"v":7.6,"m":"calm"},{"d":"2026-01-13","c":4807.13,"v":6.6,"m":"calm"},{"d":"2026-01-14","c":4812.51,"v":6.6,"m":"calm"},{"d":"2026-01-15","c":4833.34,"v":6.4,"m":"calm"},{"d":"2026-01-16","c":4849.1,"v":6.3,"m":"calm"},{"d":"2026-01-19","c":4834.88,"v":6.5,"m":"calm"},{"d":"2026-01-20","c":4828.0,"v":6.6,"m":"calm"},{"d":"2026-01-21","c":4809.88,"v":6.5,"m":"calm"},{"d":"2026-01-22","c":4828.32,"v":6.4,"m":"calm"},{"d":"2026-01-23","c":4891.45,"v":7.4,"m":"calm"},{"d":"2026-01-26","c":4860.93,"v":8.0,"m":"calm"},{"d":"2026-01-27","c":4923.02,"v":8.7,"m":"calm"},{"d":"2026-01-28","c":4909.34,"v":8.9,"m":"calm"},{"d":"2026-01-29","c":4930.03,"v":8.8,"m":"calm"},{"d":"2026-01-30","c":4905.13,"v":9.2,"m":"calm"},{"d":"2026-02-02","c":4892.27,"v":9.3,"m":"calm"},{"d":"2026-02-03","c":4944.09,"v":9.1,"m":"calm"},{"d":"2026-02-04","c":4965.5,"v":9.1,"m":"calm"},{"d":"2026-02-05","c":4975.87,"v":9.0,"m":"calm"},{"d":"2026-02-06","c":4934.41,"v":9.8,"m":"calm"},{"d":"2026-02-09","c":4960.83,"v":9.8,"m":"calm"},{"d":"2026-02-10","c":4964.25,"v":9.5,"m":"calm"},{"d":"2026-02-11","c":4984.58,"v":9.5,"m":"calm"},{"d":"2026-02-12","c":5016.76,"v":9.6,"m":"calm"},{"d":"2026-02-13","c":4937.78,"v":11.5,"m":"calm"},{"d":"2026-02-16","c":4938.58,"v":11.4,"m":"normal"},{"d":"2026-02-19","c":5001.56,"v":12.1,"m":"normal"},{"d":"2026-02-20","c":5017.6,"v":11.9,"m":"normal"},{"d":"2026-02-23","c":5041.33,"v":11.9,"m":"normal"},{"d":"2026-02-24","c":5020.79,"v":11.4,"m":"normal"},{"d":"2026-02-25","c":5007.73,"v":11.1,"m":"normal"},{"d":"2026-02-26","c":4964.38,"v":10.9,"m":"normal"},{"d":"2026-02-27","c":4995.07,"v":11.0,"m":"normal"},{"d":"2026-03-02","c":4890.86,"v":13.4,"m":"normal"},{"d":"2026-03-03","c":4916.65,"v":13.4,"m":"normal"},{"d":"2026-03-04","c":4812.75,"v":15.4,"m":"normal"},{"d":"2026-03-05","c":4846.56,"v":15.1,"m":"normal"},{"d":"2026-03-06","c":4848.25,"v":15.0,"m":"normal"},{"d":"2026-03-09","c":4756.61,"v":16.2,"m":"normal"},{"d":"2026-03-10","c":4860.64,"v":18.1,"m":"normal"},{"d":"2026-03-11","c":4863.81,"v":18.0,"m":"normal"},{"d":"2026-03-12","c":4855.33,"v":17.9,"m":"normal"},{"d":"2026-03-13","c":4842.27,"v":17.8,"m":"stressed"},{"d":"2026-03-16","c":4868.69,"v":17.8,"m":"stressed"},{"d":"2026-03-17","c":4935.97,"v":17.7,"m":"stressed"},{"d":"2026-03-18","c":5002.17,"v":18.3,"m":"stressed"},{"d":"2026-03-19","c":4967.61,"v":18.0,"m":"stressed"},{"d":"2026-03-20","c":4948.87,"v":17.9,"m":"stressed"},{"d":"2026-03-23","c":4841.3,"v":19.3,"m":"stressed"},{"d":"2026-03-24","c":4862.43,"v":19.4,"m":"stressed"},{"d":"2026-03-25","c":4904.54,"v":19.8,"m":"stressed"},{"d":"2026-03-26","c":4887.76,"v":19.6,"m":"stressed"},{"d":"2026-03-27","c":4898.18,"v":19.4,"m":"stressed"},{"d":"2026-03-30","c":4897.26,"v":17.9,"m":"stressed"},{"d":"2026-03-31","c":4885.45,"v":17.9,"m":"stressed"},{"d":"2026-04-01","c":4975.83,"v":17.2,"m":"stressed"},{"d":"2026-04-02","c":4947.5,"v":17.3,"m":"stressed"},{"d":"2026-04-06","c":4972.4,"v":17.3,"m":"stressed"},{"d":"2026-04-07","c":4958.01,"v":15.7,"m":"stressed"},{"d":"2026-04-08","c":4996.05,"v":14.1,"m":"normal"},{"d":"2026-04-09","c":4977.08,"v":14.2,"m":"normal"},{"d":"2026-04-10","c":4989.41,"v":14.1,"m":"normal"},{"d":"2026-04-13","c":4984.17,"v":14.1,"m":"normal"},{"d":"2026-04-14","c":5007.57,"v":14.1,"m":"normal"},{"d":"2026-04-15","c":5021.2,"v":13.3,"m":"normal"},{"d":"2026-04-16","c":5007.83,"v":12.5,"m":"normal"},{"d":"2026-04-17","c":4997.93,"v":12.3,"m":"normal"},{"d":"2026-04-20","c":5004.07,"v":12.2,"m":"normal"},{"d":"2026-04-21","c":5014.96,"v":8.8,"m":"calm"},{"d":"2026-04-22","c":5002.72,"v":8.9,"m":"calm"},{"d":"2026-04-23","c":4944.11,"v":9.6,"m":"calm"},{"d":"2026-04-24","c":4922.86,"v":9.6,"m":"calm"},{"d":"2026-04-27","c":4892.73,"v":9.9,"m":"calm"},{"d":"2026-04-28","c":4887.69,"v":9.9,"m":"calm"},{"d":"2026-04-29","c":4860.97,"v":10.0,"m":"calm"},{"d":"2026-04-30","c":4912.69,"v":8.4,"m":"calm"},{"d":"2026-05-04","c":4924.31,"v":8.2,"m":"calm"},{"d":"2026-05-05","c":4920.61,"v":8.0,"m":"calm"},{"d":"2026-05-06","c":4927.38,"v":8.0,"m":"calm"},{"d":"2026-05-07","c":4941.96,"v":7.5,"m":"calm"},{"d":"2026-05-08","c":4921.9,"v":7.5,"m":"calm"},{"d":"2026-05-11","c":4942.77,"v":7.6,"m":"calm"},{"d":"2026-05-12","c":4946.0,"v":7.6,"m":"calm"},{"d":"2026-05-13","c":5003.96,"v":8.6,"m":"calm"},{"d":"2026-05-14","c":4995.94,"v":8.5,"m":"calm"},{"d":"2026-05-15","c":4989.08,"v":8.5,"m":"calm"},{"d":"2026-05-18","c":4996.75,"v":8.5,"m":"calm"},{"d":"2026-05-19","c":5072.34,"v":10.0,"m":"calm"},{"d":"2026-05-20","c":5044.91,"v":10.2,"m":"calm"},{"d":"2026-05-21","c":5045.71,"v":10.2,"m":"calm"},{"d":"2026-05-22","c":5068.15,"v":9.2,"m":"calm"},{"d":"2026-05-25","c":5070.55,"v":9.0,"m":"calm"},{"d":"2026-05-26","c":5028.8,"v":9.2,"m":"calm"},{"d":"2026-05-28","c":4989.19,"v":9.8,"m":"calm"},{"d":"2026-05-29","c":5037.86,"v":9.9,"m":"calm"},{"d":"2026-06-02","c":5097.42,"v":10.1,"m":"calm"},{"d":"2026-06-03","c":5138.24,"v":10.3,"m":"calm"},{"d":"2026-06-04","c":5067.53,"v":11.7,"m":"normal"},{"d":"2026-06-05","c":5049.96,"v":11.9,"m":"normal"},{"d":"2026-06-08","c":4963.67,"v":13.5,"m":"normal"},{"d":"2026-06-09","c":5023.25,"v":14.0,"m":"normal"},{"d":"2026-06-10","c":4958.85,"v":14.8,"m":"normal"},{"d":"2026-06-11","c":4988.1,"v":15.0,"m":"normal"},{"d":"2026-06-12","c":5025.8,"v":14.6,"m":"normal"},{"d":"2026-06-15","c":5077.29,"v":15.0,"m":"normal"},{"d":"2026-06-16","c":5116.86,"v":15.2,"m":"normal"},{"d":"2026-06-17","c":5176.46,"v":15.6,"m":"normal"},{"d":"2026-06-18","c":5212.84,"v":15.0,"m":"normal"},{"d":"2026-06-19","c":5192.7,"v":14.9,"m":"normal"},{"d":"2026-06-22","c":5204.01,"v":14.9,"m":"normal"},{"d":"2026-06-23","c":5205.74,"v":14.8,"m":"normal"},{"d":"2026-06-24","c":5215.99,"v":14.8,"m":"normal"},{"d":"2026-06-25","c":5218.96,"v":14.4,"m":"normal"},{"d":"2026-06-26","c":5191.73,"v":14.2,"m":"normal"},{"d":"2026-06-29","c":5208.75,"v":13.9,"m":"normal"},{"d":"2026-06-30","c":5170.65,"v":13.7,"m":"normal"},{"d":"2026-07-01","c":5161.5,"v":13.5,"m":"normal"},{"d":"2026-07-02","c":5217.15,"v":12.9,"m":"normal"},{"d":"2026-07-03","c":5244.29,"v":12.8,"m":"normal"},{"d":"2026-07-06","c":5259.81,"v":10.6,"m":"normal"},{"d":"2026-07-07","c":5342.24,"v":11.1,"m":"normal"},{"d":"2026-07-08","c":5369.57,"v":9.4,"m":"normal"},{"d":"2026-07-09","c":5433.88,"v":9.8,"m":"calm"},{"d":"2026-07-10","c":5469.29,"v":9.7,"m":"calm"},{"d":"2026-07-13","c":5470.34,"v":9.5,"m":"calm"},{"d":"2026-07-14","c":5495.61,"v":9.4,"m":"calm"},{"d":"2026-07-15","c":5559.72,"v":9.4,"m":"calm"},{"d":"2026-07-16","c":5539.38,"v":9.7,"m":"calm"},{"d":"2026-07-17","c":5509.43,"v":9.8,"m":"calm"},{"d":"2026-07-20","c":5498.95,"v":10.0,"m":"calm"},{"d":"2026-07-21","c":5526.72,"v":10.0,"m":"calm"},{"d":"2026-07-22","c":5595.42,"v":10.5,"m":"calm"},{"d":"2026-07-23","c":5581.76,"v":10.7,"m":"calm"},{"d":"2026-07-24","c":5588.34,"v":10.2,"m":"calm"},{"d":"2026-07-27","c":5620.24,"v":10.2,"m":"calm"},{"d":"2026-07-28","c":5616.11,"v":9.5,"m":"calm"},{"d":"2026-07-29","c":5713.19,"v":10.3,"m":"calm"},{"d":"2026-07-30","c":5673.58,"v":10.9,"m":"calm"},{"d":"2026-07-31","c":5628.5,"v":11.7,"m":"normal"},{"d":"2026-08-03","c":5612.28,"v":11.9,"m":"normal"},{"d":"2026-08-04","c":5612.25,"v":11.1,"m":"normal"},{"d":"2026-08-05","c":5581.37,"v":11.4,"m":"normal"},{"d":"2026-08-06","c":5638.99,"v":11.2,"m":"normal"},{"d":"2026-08-07","c":5698.43,"v":11.5,"m":"normal"},{"d":"2026-08-11","c":5754.17,"v":11.8,"m":"normal"},{"d":"2026-08-12","c":5720.75,"v":12.1,"m":"normal"},{"d":"2026-08-13","c":5720.05,"v":11.6,"m":"normal"},{"d":"2026-08-14","c":5743.59,"v":11.5,"m":"normal"},{"d":"2026-08-17","c":5768.46,"v":11.2,"m":"normal"},{"d":"2026-08-18","c":5701.4,"v":12.2,"m":"normal"},{"d":"2026-08-19","c":5694.24,"v":12.1,"m":"normal"},{"d":"2026-08-20","c":5671.91,"v":11.6,"m":"normal"},{"d":"2026-08-21","c":5688.96,"v":11.5,"m":"normal"},{"d":"2026-08-24","c":5680.46,"v":11.6,"m":"normal"},{"d":"2026-08-25","c":5735.68,"v":11.9,"m":"normal"},{"d":"2026-08-26","c":5721.59,"v":11.9,"m":"normal"},{"d":"2026-08-27","c":5684.12,"v":10.5,"m":"normal"},{"d":"2026-08-28","c":5699.93,"v":10.3,"m":"normal"},{"d":"2026-08-31","c":5755.36,"v":10.3,"m":"normal"},{"d":"2026-09-01","c":5710.37,"v":10.7,"m":"normal"},{"d":"2026-09-02","c":5744.11,"v":10.9,"m":"normal"},{"d":"2026-09-03","c":5747.71,"v":10.6,"m":"normal"},{"d":"2026-09-04","c":5801.96,"v":10.5,"m":"normal"},{"d":"2026-09-07","c":5792.28,"v":10.0,"m":"calm"},{"d":"2026-09-08","c":5767.45,"v":9.5,"m":"calm"},{"d":"2026-09-09","c":5729.63,"v":9.6,"m":"calm"},{"d":"2026-09-10","c":5689.75,"v":9.9,"m":"calm"},{"d":"2026-09-11","c":5695.93,"v":9.8,"m":"calm"},{"d":"2026-09-14","c":5718.02,"v":9.8,"m":"calm"},{"d":"2026-09-15","c":5638.64,"v":10.1,"m":"calm"},{"d":"2026-09-16","c":5635.41,"v":10.1,"m":"calm"},{"d":"2026-09-17","c":5660.52,"v":10.2,"m":"calm"},{"d":"2026-09-18","c":5656.11,"v":10.1,"m":"calm"},{"d":"2026-09-21","c":5675.23,"v":10.2,"m":"calm"},{"d":"2026-09-22","c":5723.76,"v":10.1,"m":"calm"},{"d":"2026-09-23","c":5709.91,"v":10.1,"m":"calm"},{"d":"2026-09-24","c":5683.37,"v":9.9,"m":"calm"},{"d":"2026-09-25","c":5711.12,"v":10.0,"m":"calm"},{"d":"2026-09-28","c":5729.02,"v":9.5,"m":"calm"},{"d":"2026-09-29","c":5714.84,"v":9.1,"m":"calm"},{"d":"2026-09-30","c":5675.88,"v":9.1,"m":"calm"},{"d":"2026-10-01","c":5667.67,"v":9.1,"m":"calm"},{"d":"2026-10-02","c":5634.82,"v":8.4,"m":"calm"},{"d":"2026-10-05","c":5664.33,"v":8.8,"m":"calm"},{"d":"2026-10-06","c":5701.54,"v":9.1,"m":"calm"},{"d":"2026-10-07","c":5608.44,"v":10.5,"m":"calm"},{"d":"2026-10-08","c":5412.96,"v":16.0,"m":"stressed"},{"d":"2026-10-09","c":5401.89,"v":16.0,"m":"stressed"},{"d":"2026-10-12","c":5415.48,"v":15.9,"m":"normal"},{"d":"2026-10-13","c":5430.5,"v":15.5,"m":"normal"},{"d":"2026-10-14","c":5423.33,"v":15.5,"m":"normal"},{"d":"2026-10-15","c":5403.5,"v":15.3,"m":"normal"},{"d":"2026-10-16","c":5415.53,"v":15.4,"m":"normal"},{"d":"2026-10-19","c":5412.0,"v":15.2,"m":"normal"},{"d":"2026-10-20","c":5404.02,"v":14.7,"m":"normal"},{"d":"2026-10-21","c":5437.99,"v":15.0,"m":"normal"},{"d":"2026-10-22","c":5415.14,"v":15.0,"m":"normal"},{"d":"2026-10-23","c":5422.16,"v":14.9,"m":"normal"},{"d":"2026-10-26","c":5415.91,"v":14.7,"m":"normal"},{"d":"2026-10-27","c":5397.03,"v":14.7,"m":"normal"},{"d":"2026-10-28","c":5397.91,"v":14.7,"m":"normal"},{"d":"2026-10-29","c":5396.03,"v":14.7,"m":"normal"},{"d":"2026-10-30","c":5376.74,"v":14.6,"m":"normal"},{"d":"2026-11-02","c":5303.83,"v":14.9,"m":"normal"},{"d":"2026-11-03","c":5269.29,"v":14.4,"m":"normal"},{"d":"2026-11-04","c":5268.63,"v":13.7,"m":"normal"},{"d":"2026-11-05","c":5296.25,"v":6.9,"m":"calm"},{"d":"2026-11-06","c":5179.17,"v":10.2,"m":"calm"},{"d":"2026-11-10","c":5258.59,"v":11.9,"m":"normal"},{"d":"2026-11-11","c":5289.66,"v":12.1,"m":"normal"},{"d":"2026-11-12","c":5282.7,"v":12.1,"m":"normal"},{"d":"2026-11-13","c":5231.84,"v":12.4,"m":"normal"},{"d":"2026-11-16","c":5183.18,"v":12.6,"m":"normal"},{"d":"2026-11-17","c":5109.13,"v":13.3,"m":"normal"},{"d":"2026-11-18","c":5054.89,"v":13.6,"m":"normal"},{"d":"2026-11-19","c":5079.49,"v":13.4,"m":"normal"},{"d":"2026-11-20","c":4975.17,"v":14.8,"m":"normal"},{"d":"2026-11-23","c":4953.81,"v":14.6,"m":"normal"},{"d":"2026-11-24","c":4958.87,"v":14.7,"m":"normal"},{"d":"2026-11-25","c":4930.83,"v":14.7,"m":"normal"},{"d":"2026-11-26","c":4962.64,"v":15.2,"m":"normal"},{"d":"2026-11-27","c":4995.23,"v":15.6,"m":"normal"},{"d":"2026-11-30","c":4988.56,"v":15.6,"m":"normal"},{"d":"2026-12-01","c":4998.69,"v":15.3,"m":"normal"},{"d":"2026-12-02","c":4972.75,"v":15.2,"m":"normal"},{"d":"2026-12-03","c":5014.84,"v":15.7,"m":"normal"},{"d":"2026-12-04","c":5008.41,"v":15.5,"m":"normal"}],"table":[{"mood":"calm","share":"45%","lasts":"~40","vol":"10%","next_vol":"10%","drop":"8%"},{"mood":"normal","share":"31%","lasts":"~18","vol":"15%","next_vol":"13%","drop":"11%"},{"mood":"stressed","share":"24%","lasts":"~37","vol":"30%","next_vol":"22%","drop":"20%"}],"trans":[{"from":"calm","calm":"97.5%","normal":"2.4%","stressed":"0.1%"},{"from":"normal","calm":"3.6%","normal":"94.5%","stressed":"1.9%"},{"from":"stressed","calm":"0.0%","normal":"2.7%","stressed":"97.3%"}],"moods":["calm","normal","stressed"],"first_year":"1993"}</script>
+<script>
+(function () {
+  "use strict";
+  var D = JSON.parse(document.getElementById("data").textContent);
+  var C = { calm: "#ffffff", normal: "#cce3fd", stressed: "#519ced" };
+  var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var fmtDate = function (iso, opts) {
+    return new Date(iso + "T00:00:00").toLocaleDateString("en-SG", opts); };
+
+  // ---- hero text
+  document.getElementById("mood-sub").textContent =
+    (D.clarity === "very clear" ? "Clearly " : D.clarity === "fairly clear" ? "Fairly clearly " : "Mixed signals, leaning ") +
+    D.mood + " for " + D.days_in_mood + " trading day" + (D.days_in_mood === 1 ? "" : "s") +
+    ". " + cap(D.mood) + " spells usually last about " + D.usual_days + ".";
+  if (D.changed) {
+    var ch = document.getElementById("change");
+    ch.className = "change";
+    ch.textContent = "Changed today from " + D.previous;
+  }
+  var facts = [
+    "The STI closed at <b>" + D.close + "</b> on " + D.date + " (" + D.move + " on the day).",
+    "It is <b>" + D.drawdown + "</b> below its highest close of the past year.",
+    "Bumpiness is <b>" + D.vol + " a year</b>, higher than " + D.vol_rank + " of trading days since 1988."
+  ];
+  document.getElementById("facts").innerHTML = facts.map(function (f) { return "<li>" + f + "</li>"; }).join("");
+
+  // ---- ribbon (last 12 months)
+  var rib = document.getElementById("ribbon");
+  var counts = { calm: 0, normal: 0, stressed: 0 };
+  rib.innerHTML = D.series.map(function (p) {
+    counts[p.m] += 1;
+    return '<span style="background:' + C[p.m] + '" title="' + fmtDate(p.d, { day: "numeric", month: "short", year: "numeric" }) + ": " + p.m + '"></span>';
+  }).join("");
+  rib.setAttribute("aria-label", "Mood each trading day over the last 12 months: " +
+    counts.calm + " days calm, " + counts.normal + " normal, " + counts.stressed + " stressed.");
+  var first = D.series[0].d, last = D.series[D.series.length - 1].d;
+  document.getElementById("ribbon-axis").innerHTML =
+    "<span>" + fmtDate(first, { month: "short", year: "numeric" }) + "</span><span>" +
+    fmtDate(last, { month: "short", year: "numeric" }) + "</span>";
+
+  // ---- odds
+  var stay = D.odds.filter(function (o) { return o.mood === D.mood; })[0];
+  document.getElementById("next-text").textContent =
+    "After a " + D.mood + " day, the next day has been " + D.mood + " " + stay.label +
+    " of the time. In past " + D.mood + " spells, the following 20 trading days averaged " +
+    D.next_vol + " bumpiness and ended more than 5% lower " + D.next_drop + " of the time.";
+  document.getElementById("odds-bar").innerHTML = D.odds.map(function (o) {
+    return '<span style="flex:' + o.p + ' 0 0;background:' + C[o.mood] + '"></span>'; }).join("");
+  document.getElementById("odds-list").innerHTML = D.odds.map(function (o) {
+    return "<li>" + o.label + " " + (o.mood === D.mood ? "still " : "") + o.mood + " tomorrow</li>"; }).join("");
+
+  // ---- tables
+  document.querySelector("#mood-table tbody").innerHTML = D.table.map(function (r) {
+    return "<tr><th scope='row'><i style='background:" + C[r.mood] + "'></i>" + cap(r.mood) +
+      "</th><td>" + r.share + "</td><td>" + r.lasts + "</td><td>" + r.vol + "</td><td>" +
+      r.next_vol + "</td><td>" + r.drop + "</td></tr>"; }).join("");
+  document.querySelector("#trans-table thead").innerHTML = "<tr><th scope='col'>Today, then tomorrow</th>" +
+    D.moods.map(function (m) { return "<th scope='col'>" + cap(m) + "</th>"; }).join("") + "</tr>";
+  document.querySelector("#trans-table tbody").innerHTML = D.trans.map(function (r) {
+    return "<tr><th scope='row'>" + cap(r.from) + "</th>" +
+      D.moods.map(function (m) { return "<td>" + r[m] + "</td>"; }).join("") + "</tr>"; }).join("");
+
+  // ---- interactive chart (redrawn at the real width so labels stay readable on phones)
+  var S = D.series, n = S.length;
+  var svg = document.getElementById("chart-svg"), tip = document.getElementById("tip");
+  var NS = "http://www.w3.org/2000/svg";
+  var closes = S.map(function (p) { return p.c; }), vols = S.map(function (p) { return p.v; });
+  var active = n - 1, W, L = 52, R = 10, T = 10, PH = 230, GAP = 34, VH = 80, VT = T + PH + GAP;
+  var x, yc, yv, step, cur, dot;
+  var el = function (name, attrs) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    svg.appendChild(e); return e; };
+  var ticks = function (lo, hi, count) { var s = (hi - lo) / count, m = Math.pow(10, Math.floor(Math.log10(s)));
+    var nice = [1, 2, 2.5, 5, 10].map(function (k) { return k * m; }).filter(function (k) { return k >= s; })[0];
+    var out = []; for (var v = Math.ceil(lo / nice) * nice; v <= hi; v += nice) out.push(v); return out; };
+  var draw = function () {
+    W = Math.max(320, Math.min(720, svg.parentNode.clientWidth || 720));
+    var H = VT + VH + 26;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var cmin = Math.min.apply(null, closes), cmax = Math.max.apply(null, closes);
+    var pad = (cmax - cmin) * 0.08 || 1; cmin -= pad; cmax += pad;
+    var vmax = Math.max.apply(null, vols) * 1.1;
+    x = function (i) { return L + (W - L - R) * (n === 1 ? 0.5 : i / (n - 1)); };
+    yc = function (v) { return T + PH * (1 - (v - cmin) / (cmax - cmin)); };
+    yv = function (v) { return VT + VH * (1 - v / vmax); };
+    step = (W - L - R) / Math.max(n - 1, 1);
+    var runStart = 0;
+    for (var i = 1; i <= n; i++) {
+      if (i === n || S[i].m !== S[runStart].m) {
+        if (S[runStart].m !== "calm") {
+          var x0 = Math.max(L, x(runStart) - step / 2), x1 = Math.min(W - R, x(i - 1) + step / 2);
+          el("rect", { x: x0, y: T, width: x1 - x0, height: PH, fill: C[S[runStart].m] });
+          el("rect", { x: x0, y: VT, width: x1 - x0, height: VH, fill: C[S[runStart].m] });
+        }
+        runStart = i;
+      }
+    }
+    ticks(cmin, cmax, 4).forEach(function (v) {
+      el("line", { x1: L, x2: W - R, y1: yc(v), y2: yc(v), stroke: "#d5dde6", "stroke-width": 1 });
+      el("text", { x: L - 8, y: yc(v) + 4, "text-anchor": "end", "font-size": 12, fill: "#5a6a7e" })
+        .textContent = Math.round(v).toLocaleString("en-SG"); });
+    ticks(0, vmax, 2).forEach(function (v) {
+      el("line", { x1: L, x2: W - R, y1: yv(v), y2: yv(v), stroke: "#d5dde6", "stroke-width": 1 });
+      el("text", { x: L - 8, y: yv(v) + 4, "text-anchor": "end", "font-size": 12, fill: "#5a6a7e" })
+        .textContent = Math.round(v) + "%"; });
+    el("text", { x: L, y: VT - 10, "font-size": 12, fill: "#5a6a7e" }).textContent =
+      W < 480 ? "Bumpiness (% a year)" : "Bumpiness (20-day volatility, % a year)";
+    var every = W < 480 ? 3 : 2, lastMonth = "";
+    S.forEach(function (p, i) {
+      var mth = p.d.slice(0, 7), mm = +p.d.slice(5, 7);
+      if (mth !== lastMonth && i > 5 && mm % every === 1 % every) {
+        el("text", { x: x(i), y: VT + VH + 18, "text-anchor": "middle", "font-size": 12, fill: "#5a6a7e" })
+          .textContent = fmtDate(p.d, { month: "short" }) + (mm === 1 ? " " + p.d.slice(0, 4) : "");
+      }
+      lastMonth = mth; });
+    var path = function (vals, y) { return vals.map(function (v, i) {
+      return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); }).join(""); };
+    el("path", { d: path(closes, yc), fill: "none", stroke: "#13233a", "stroke-width": 2, "stroke-linejoin": "round" });
+    el("path", { d: path(vols, yv), fill: "none", stroke: "#13233a", "stroke-width": 1.5, "stroke-linejoin": "round" });
+    el("rect", { x: L, y: T, width: W - L - R, height: PH, fill: "none", stroke: "#13233a", "stroke-width": 1 });
+    el("rect", { x: L, y: VT, width: W - L - R, height: VH, fill: "none", stroke: "#13233a", "stroke-width": 1 });
+    cur = el("line", { y1: T, y2: VT + VH, stroke: "#13233a", "stroke-width": 1, "stroke-dasharray": "3 3", opacity: 0 });
+    dot = el("circle", { r: 5, fill: "#13233a", stroke: "#fff", "stroke-width": 2, opacity: 0 });
+  };
+  svg.setAttribute("aria-label", "Line chart of the STI's daily close and bumpiness over the last 12 months, shaded by mood. " +
+    "From " + S[0].c.toLocaleString("en-SG") + " to " + S[n - 1].c.toLocaleString("en-SG") + ".");
+  var show = function (i) {
+    active = Math.max(0, Math.min(n - 1, i));
+    var p = S[active], px = x(active);
+    cur.setAttribute("x1", px); cur.setAttribute("x2", px); cur.setAttribute("opacity", 1);
+    dot.setAttribute("cx", px); dot.setAttribute("cy", yc(p.c)); dot.setAttribute("opacity", 1);
+    tip.innerHTML = "<b>" + esc(fmtDate(p.d, { weekday: "short", day: "numeric", month: "short", year: "numeric" })) +
+      "</b><br>STI " + p.c.toLocaleString("en-SG", { minimumFractionDigits: 2 }) +
+      "<br>Mood: " + p.m + "<br>Bumpiness: " + p.v + "% a year";
+    var box = svg.getBoundingClientRect(), scale = box.width / W;
+    var left = px * scale + 12, tw = tip.offsetWidth;
+    if (left + tw > box.width) left = px * scale - tw - 12;
+    tip.style.left = Math.max(0, left) + "px"; tip.style.top = (T * scale + 6) + "px";
+    tip.classList.add("on"); };
+  var hide = function () { cur.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); tip.classList.remove("on"); };
+  var fromEvent = function (e) { var box = svg.getBoundingClientRect();
+    return Math.round(((e.clientX - box.left) * (W / box.width) - L) / step); };
+  draw();
+  var resizeTimer;
+  window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(draw, 150); });
+  svg.addEventListener("pointermove", function (e) { show(fromEvent(e)); });
+  svg.addEventListener("pointerdown", function (e) { show(fromEvent(e)); });
+  svg.addEventListener("pointerleave", hide);
+  svg.addEventListener("focus", function () { show(active); });
+  svg.addEventListener("blur", hide);
+  svg.addEventListener("keydown", function (e) {
+    var k = { ArrowLeft: -1, ArrowRight: 1, PageUp: -20, PageDown: 20 }[e.key];
+    if (k) { show(active + k); e.preventDefault(); }
+    if (e.key === "Home") { show(0); e.preventDefault(); }
+    if (e.key === "End") { show(n - 1); e.preventDefault(); } });
+})();
+</script>
+</body>
+</html>
